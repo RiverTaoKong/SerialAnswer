@@ -2,6 +2,30 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <termios.h>
+int configure_serial(int fd);
+int send_all(int fd, const unsigned char *data, size_t len);
+
+int main(void){
+    int fd = open("/dev/pts/1", O_RDWR);
+    if(fd == -1){
+        printf("Open failed\n");
+        return 1;
+    }
+    else{
+        printf("Open success\n");
+        printf("fd = %d\n", fd);
+        if(configure_serial(fd) == -1){
+            printf("Configured failed\n");
+            close(fd);
+            return 1;
+        }
+        else{
+            printf("Configured success\n");
+            close(fd);
+            return 0;
+        }
+    }
+}
 int configure_serial(int fd){
     struct termios tty;
     if(tcgetattr(fd, &tty) == -1){
@@ -31,25 +55,15 @@ int configure_serial(int fd){
         }
     }
 }
-
-int main(void){
-    int fd = open("/dev/pts/1", O_RDWR);
-    if(fd == -1){
-        printf("Open failed\n");
-        return 1;
-    }
-    else{
-        printf("Open success\n");
-        printf("fd = %d\n", fd);
-        if(configure_serial(fd) == -1){
-            printf("Configured failed\n");
-            close(fd);
-            return 1;
+int send_all(int fd, const unsigned char *data, size_t len){
+    size_t sent = 0;
+    while (sent < len){
+        ssize_t n = write(fd, data + sent, len - sent);
+        if(n <= 0){
+            printf("Sent failed\n");
+            return -1;
         }
-        else{
-            printf("Configured success\n");
-            close(fd);
-            return 0;
-        }
+        sent += n;
     }
+    return 0;
 }

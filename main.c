@@ -3,16 +3,24 @@
 #include <unistd.h>
 #include <termios.h>
 int configure_serial(int fd);
+
 int send_all(int fd, const unsigned char *data, size_t len);
+
 int receive_all(int fd, unsigned char *buffer, size_t len);
+
 void encode_u16_le(unsigned short num, unsigned char *buffer);
+
+unsigned short decode_u16_le(const unsigned char *buffer);
 
 int main(void){
     /*unsigned char data[2];
     encode_u16_le(0xA235, data);
     printf("%02X %02X\n", data[0], data[1])*/
     //encode函数日志测试
-    
+    unsigned char data[] = {0x35, 0xA2};
+    unsigned short num = decode_u16_le(data);
+    printf("%04X\n", num);
+
     int fd = open("/dev/pts/1", O_RDWR);
     if(fd == -1){
         printf("Open failed\n");
@@ -100,8 +108,13 @@ int receive_all(int fd, unsigned char *buffer, size_t len){
     return 0;
 }
 
-
+//小端序编码函数
 void encode_u16_le(unsigned short num, unsigned char *buffer){
     buffer[0] = num & 0xFF;//与11111111按位与取低位
-    buffer[1] = num >> 8;//向右移动8字节获取高位，前面自动补00
+    buffer[1] = num >> 8;//向右移动8位/1字节获取高位，前面自动补00
+}
+
+//小端序解码函数
+unsigned short decode_u16_le(const unsigned char *buffer){
+    return (buffer[1] << 8) | buffer[0];
 }

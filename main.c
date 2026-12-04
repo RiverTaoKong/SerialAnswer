@@ -1,6 +1,37 @@
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <termios.h>
+int configure_serial(int fd){
+    struct termios tty;
+    if(tcgetattr(fd, &tty) == -1){
+        printf("Get Serial Attributes Failed\n");
+        return -1;
+    }
+    else{
+        cfmakeraw(&tty);
+        if(cfsetispeed(&tty, B115200) == -1 || 
+        cfsetospeed(&tty, B115200) == -1){
+            printf("Set baud rate failed\n");
+            return -1;
+        }
+        tty.c_cflag &= ~CSTOPB;
+        tty.c_cflag &= ~CRTSCTS;
+        tty.c_iflag &= ~(IXON | IXOFF | IXANY);
+        tty.c_cflag |= CLOCAL;
+        tty.c_cflag |= CREAD;
+        tty.c_cc[VMIN] = 0;
+        tty.c_cc[VTIME] = 10;
+        if(tcsetattr(fd, TCSANOW, &tty) == -1){
+            printf("Failed\n");
+            return -1;
+        }
+        else{
+            return 0;
+        }
+    }
+}
+
 int main(void){
     int fd = open("/dev/pts/1", O_RDWR);
     if(fd == -1){

@@ -5,8 +5,14 @@
 int configure_serial(int fd);
 int send_all(int fd, const unsigned char *data, size_t len);
 int receive_all(int fd, unsigned char *buffer, size_t len);
+void encode_u16_le(unsigned short num, unsigned char *buffer);
 
 int main(void){
+    /*unsigned char data[2];
+    encode_u16_le(0xA235, data);
+    printf("%02X %02X\n", data[0], data[1])*/
+    //encode函数日志测试
+    
     int fd = open("/dev/pts/1", O_RDWR);
     if(fd == -1){
         printf("Open failed\n");
@@ -29,7 +35,7 @@ int main(void){
 }
 
 
-
+//初始化
 int configure_serial(int fd){
     struct termios tty;
     if(tcgetattr(fd, &tty) == -1){
@@ -59,8 +65,8 @@ int configure_serial(int fd){
         }
     }
 }
-
-
+ 
+//发送函数，检查是否发送成功
 int send_all(int fd, const unsigned char *data, size_t len){
     size_t sent = 0;
     while (sent < len){
@@ -74,7 +80,7 @@ int send_all(int fd, const unsigned char *data, size_t len){
     return 0;
 }
 
-
+//接收函数，判断是否成功接收或者超时
 int receive_all(int fd, unsigned char *buffer, size_t len){
     size_t received = 0;
     while(received < len){
@@ -92,4 +98,10 @@ int receive_all(int fd, unsigned char *buffer, size_t len){
         }
     }
     return 0;
+}
+
+
+void encode_u16_le(unsigned short num, unsigned char *buffer){
+    buffer[0] = num & 0xFF;//与11111111按位与取低位
+    buffer[1] = num >> 8;//向右移动8字节获取高位，前面自动补00
 }

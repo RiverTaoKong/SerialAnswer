@@ -17,9 +17,10 @@ int main(void){
     encode_u16_le(0xA235, data);
     printf("%02X %02X\n", data[0], data[1])*/
     //encode函数日志测试
-    unsigned char data[] = {0x35, 0xA2};
+    /*unsigned char data[] = {0x35, 0xA2};
     unsigned short num = decode_u16_le(data);
-    printf("%04X\n", num);
+    printf("%04X\n", num);*/
+    //decode函数日志测试
 
     int fd = open("/dev/pts/1", O_RDWR);
     if(fd == -1){

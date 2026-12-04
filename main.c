@@ -41,7 +41,15 @@ int main(void){
     else{
         printf("Open success\n");
         printf("fd = %d\n", fd);
-        close(fd);
-        return 0;
+        if(configure_serial(fd) == -1){
+            printf("Configured failed\n");
+            close(fd);
+            return 1;
+        }
+        else{
+            printf("Configured success\n");
+            close(fd);
+            return 0;
+        }
     }
 }

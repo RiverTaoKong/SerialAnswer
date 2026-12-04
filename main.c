@@ -4,6 +4,7 @@
 #include <termios.h>
 int configure_serial(int fd);
 int send_all(int fd, const unsigned char *data, size_t len);
+int receive_all(int fd, unsigned char *buffer, size_t len);
 
 int main(void){
     int fd = open("/dev/pts/1", O_RDWR);
@@ -26,6 +27,9 @@ int main(void){
         }
     }
 }
+
+
+
 int configure_serial(int fd){
     struct termios tty;
     if(tcgetattr(fd, &tty) == -1){
@@ -55,6 +59,8 @@ int configure_serial(int fd){
         }
     }
 }
+
+
 int send_all(int fd, const unsigned char *data, size_t len){
     size_t sent = 0;
     while (sent < len){
@@ -64,6 +70,26 @@ int send_all(int fd, const unsigned char *data, size_t len){
             return -1;
         }
         sent += n;
+    }
+    return 0;
+}
+
+
+int receive_all(int fd, unsigned char *buffer, size_t len){
+    size_t received = 0;
+    while(received < len){
+        ssize_t n = read(fd, buffer + received, len - received);
+        if(n == -1){
+            printf("Read failed\n");
+            return -1;
+        }
+        else if(n == 0){
+            printf("Read timeout\n");
+            return -2;
+        }
+        else{
+            received += n;
+        }
     }
     return 0;
 }
